@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Third Eye</string>
+    <string name="title_activity_main">Third Eye</string>
+    <string name="package_name">com.abhi.thirdeye</string>
+    <string name="custom_url_scheme">com.abhi.thirdeye</string>
+</resources>
