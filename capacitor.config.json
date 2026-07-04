@@ -1,0 +1,14 @@
+{
+  "appId": "com.abhi.thirdeye",
+  "appName": "Third Eye",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_eye",
+      "iconColor": "#7C5CE0"
+    }
+  }
+}

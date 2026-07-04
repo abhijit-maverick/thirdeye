@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#F6F4FB">
+<title>Third Eye — ESP Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F4FB; --bg2:#EFEBFA; --card:#FFFFFF;
+  --ink:#2E2A5C; --ink-soft:#6B66A3;
+  --violet:#7C5CE0; --violet-soft:#EDE7FF;
+  --gold:#E8A93D; --gold-soft:#FFF3DC;
+  --teal:#2FB8A6; --teal-soft:#DEF7F3;
+  --rose:#E05C8A; --rose-soft:#FDE8F0;
+  --shadow:0 6px 24px rgba(46,42,92,.10);
+  --shadow-sm:0 3px 10px rgba(46,42,92,.08);
+  --r:22px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:'Outfit',sans-serif;
+  background:
+    radial-gradient(900px 500px at 80% -10%, #EDE4FF 0%, transparent 60%),
+    radial-gradient(700px 400px at -10% 20%, #FDEEDC 0%, transparent 55%),
+    var(--bg);
+  color:var(--ink); min-height:100dvh; overflow-x:hidden;
+  touch-action:manipulation; user-select:none;-webkit-user-select:none;
+}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit;touch-action:manipulation}
+button:active{transform:scale(.965)}
+h1,h2,.serif{font-family:'Marcellus',serif;font-weight:400}
+
+#app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));}
+header{padding:calc(14px + env(safe-area-inset-top)) 20px 10px;display:flex;align-items:center;gap:12px}
+.eye-emblem{width:52px;height:52px;flex:0 0 52px}
+.brand{flex:1}
+.brand h1{font-size:21px;letter-spacing:.5px}
+.brand p{font-size:12px;color:var(--ink-soft)}
+.lvl-chip{background:var(--card);border-radius:16px;padding:8px 12px;text-align:center;box-shadow:var(--shadow-sm);min-width:64px}
+.lvl-chip .n{font-weight:700;font-size:16px;color:var(--violet)}
+.lvl-chip .t{font-size:10px;color:var(--ink-soft);letter-spacing:.6px}
+.xpbar{margin:2px 20px 8px;height:8px;background:#E4DFF5;border-radius:99px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0%;border-radius:99px;
+  background:linear-gradient(90deg,var(--violet),var(--gold));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.xpbar i.danger{background:linear-gradient(90deg,var(--rose),#F2A0BE)}
+.xplabel{margin:0 20px 6px;font-size:11px;color:var(--ink-soft);text-align:right}
+
+main{flex:1;padding:6px 18px 12px;display:none;animation:fadeUp .35s ease}
+main.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.shake{animation:shake .4s ease}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:16px;position:relative;overflow:hidden}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--ink-soft);line-height:1.45}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--violet);font-weight:600;margin-bottom:6px}
+
+.hero{background:linear-gradient(150deg,#FFFFFF 0%,#F2ECFF 100%)}
+.hero .big-eye{width:110px;height:110px;margin:6px auto 10px;display:block}
+.hero h2{text-align:center;font-size:24px}
+.hero .sub{text-align:center;margin-top:6px}
+.hero-stats{display:flex;gap:10px;margin-top:16px}
+.hstat{flex:1;background:#FBFAFF;border:1px solid #ECE7FA;border-radius:16px;padding:10px 6px;text-align:center}
+.hstat .v{font-weight:700;font-size:18px}
+.hstat .k{font-size:10.5px;color:var(--ink-soft);letter-spacing:.4px}
+
+.big-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);
+  border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:14px;transition:transform .15s ease}
+.big-btn .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;flex:0 0 52px}
+.big-btn .tx b{display:block;font-size:16.5px}
+.big-btn .tx span{font-size:12.5px;color:var(--ink-soft)}
+.big-btn .go{margin-left:auto;color:var(--violet);font-size:22px;font-weight:700}
+
+/* daily practice */
+.daily-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;scrollbar-width:none}
+.daily-strip::-webkit-scrollbar{display:none}
+.dcard{flex:0 0 118px;background:var(--card);border-radius:18px;box-shadow:var(--shadow-sm);
+  padding:12px 10px;text-align:center;border:2px solid transparent}
+.dcard.done{border-color:var(--teal);opacity:.75}
+.dcard .em{font-size:26px;display:block;margin-bottom:4px}
+.dcard b{font-size:12.5px;display:block}
+.dcard span{font-size:10.5px;color:var(--ink-soft)}
+.dcard .dxp{margin-top:5px;display:inline-block;font-size:10px;font-weight:700;color:var(--gold);background:var(--gold-soft);padding:2px 7px;border-radius:99px}
+.dcard.done .dxp{color:var(--teal);background:var(--teal-soft)}
+.sadhana-head{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 8px}
+.sadhana-head b{font-size:15px}
+.sadhana-head span{font-size:12px;color:var(--ink-soft)}
+.dstreak{font-size:12px;font-weight:700;color:#B07A15;background:var(--gold-soft);padding:5px 10px;border-radius:99px}
+#ideoPad{display:block;width:100%;height:180px;border-radius:18px;background:var(--card);
+  box-shadow:var(--shadow-sm);touch-action:none;margin:6px 0}
+
+.course-tabs{display:flex;gap:8px;margin-bottom:14px}
+.ctab{flex:1;padding:11px 4px;border-radius:16px;background:var(--card);box-shadow:var(--shadow-sm);
+  text-align:center;font-size:12.5px;font-weight:600;color:var(--ink-soft);border:2px solid transparent}
+.ctab.on{border-color:var(--violet);color:var(--violet);background:var(--violet-soft)}
+.ctab.locked{opacity:.5}
+.ctab small{display:block;font-size:9.5px;font-weight:500;margin-top:1px}
+
+.path{position:relative;padding-left:8px}
+.path::before{content:"";position:absolute;left:33px;top:26px;bottom:26px;width:3px;
+  background:repeating-linear-gradient(to bottom,#D8D1F0 0 8px,transparent 8px 16px);border-radius:3px}
+.step{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:20px;
+  box-shadow:var(--shadow-sm);padding:14px;margin-bottom:14px;position:relative;
+  transition:transform .15s ease;width:100%;text-align:left}
+.step .orb{width:50px;height:50px;border-radius:50%;flex:0 0 50px;display:grid;place-items:center;
+  font-size:22px;background:var(--violet-soft);position:relative;z-index:1}
+.step.done .orb{background:var(--teal-soft)}
+.step.locked{opacity:.55;filter:grayscale(.4)}
+.step .tx b{display:block;font-size:15px}
+.step .tx span{font-size:12px;color:var(--ink-soft)}
+.step .xp-tag{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--gold);background:var(--gold-soft);
+  padding:5px 9px;border-radius:99px;white-space:nowrap}
+.step.done .xp-tag{color:var(--teal);background:var(--teal-soft)}
+.risk-note{font-size:11px;color:var(--rose);font-weight:600;margin-top:2px;display:block}
+.skill-tag{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--violet);display:block;margin-bottom:1px}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode{background:var(--card);border-radius:20px;box-shadow:var(--shadow-sm);padding:16px 12px;
+  text-align:center;transition:transform .15s ease}
+.mode .em{font-size:32px;display:block;margin-bottom:6px}
+.mode b{font-size:14.5px;display:block}
+.mode span{font-size:11.5px;color:var(--ink-soft)}
+.mode.wide{grid-column:1/-1;display:flex;align-items:center;gap:12px;text-align:left}
+.mode.wide .em{margin:0}
+.chance{font-size:10.5px;font-weight:700;color:var(--violet);background:var(--violet-soft);border-radius:99px;padding:3px 8px;display:inline-block;margin-top:6px}
+.stake{font-size:10.5px;font-weight:700;border-radius:99px;padding:3px 8px;display:inline-block;margin-top:6px;
+  color:var(--teal);background:var(--teal-soft)}
+.stake b{color:var(--rose)}
+
+.lock-card{text-align:center;padding:30px 20px}
+.lock-card .lockem{font-size:56px;display:block;margin-bottom:10px}
+.lock-card h2{font-size:22px}
+.cooldown-num{font-family:'Marcellus',serif;font-size:38px;margin:10px 0;color:var(--violet)}
+
+.game-top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back-btn{width:44px;height:44px;border-radius:14px;background:var(--card);box-shadow:var(--shadow-sm);
+  font-size:20px;display:grid;place-items:center;color:var(--violet)}
+.game-title{flex:1}
+.game-title b{font-size:17px;display:block}
+.game-title span{font-size:12px;color:var(--ink-soft)}
+.streak-pill{background:var(--gold-soft);color:#B07A15;font-weight:700;font-size:13px;padding:8px 12px;border-radius:99px;display:flex;align-items:center;gap:5px}
+
+.session-bar{display:flex;gap:8px;margin-bottom:16px}
+.sess{flex:1;background:var(--card);border-radius:14px;box-shadow:var(--shadow-sm);padding:9px 4px;text-align:center}
+.sess .v{font-weight:700;font-size:15px}
+.sess .k{font-size:9.5px;letter-spacing:.5px;color:var(--ink-soft);text-transform:uppercase}
+
+.coin-stage{display:grid;place-items:center;padding:26px 0 18px;perspective:900px}
+.coin{width:150px;height:150px;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.3,.9,.35,1)}
+.coin .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+  font-family:'Marcellus',serif;font-size:56px;backface-visibility:hidden;
+  box-shadow:inset 0 0 0 8px rgba(255,255,255,.35), 0 10px 26px rgba(176,122,21,.35)}
+.coin .heads{background:radial-gradient(circle at 35% 30%,#FFE9B0,#E8A93D 70%);color:#8A5E0B}
+.coin .tails{background:radial-gradient(circle at 35% 30%,#E7DDFF,#8E6FE8 70%);color:#FFFFFF;transform:rotateY(180deg)}
+.coin.spin-h{transform:rotateY(1800deg)}
+.coin.spin-t{transform:rotateY(1980deg)}
+.pick-row{display:flex;gap:14px;margin-top:8px}
+.pick{flex:1;padding:18px 8px;border-radius:20px;font-size:16px;font-weight:600;background:var(--card);
+  box-shadow:var(--shadow-sm);border:2.5px solid transparent;display:flex;flex-direction:column;
+  align-items:center;gap:6px;transition:border-color .15s ease, transform .15s ease}
+.pick .em{font-size:30px}
+.pick.h{color:#B07A15}.pick.t{color:var(--violet)}
+.pick:disabled{opacity:.45}
+.pick.chosen{border-color:currentColor;background:#FFFDF6}
+
+.box-stage{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;padding:22px 4px}
+.boxwrap{position:relative;width:96px;height:110px}
+.box-stage.n4 .boxwrap,.box-stage.n5 .boxwrap{width:86px;height:100px}
+.ball{position:absolute;left:50%;bottom:8px;transform:translateX(-50%) scale(0);width:34px;height:34px;border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,#FFD98E,var(--gold) 65%);
+  box-shadow:0 4px 10px rgba(232,169,61,.5);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.ball.show{transform:translateX(-50%) scale(1)}
+.boxbtn{position:absolute;inset:0;border-radius:18px;background:linear-gradient(160deg,#FFFFFF,#EFEAFC);
+  box-shadow:var(--shadow-sm), inset 0 -5px 0 #DCD4F3;display:grid;place-items:center;font-size:34px;
+  transition:transform .4s cubic-bezier(.34,1.2,.5,1), opacity .35s ease;border:2.5px solid transparent}
+.boxbtn .qn{font-family:'Marcellus',serif;font-size:26px;color:var(--ink-soft)}
+.boxbtn.chosen{border-color:var(--violet)}
+.boxbtn.lift{transform:translateY(-72px) rotate(-7deg);opacity:0;pointer-events:none}
+.boxbtn:disabled{cursor:default}
+
+.result-line{min-height:58px;text-align:center;padding:6px 10px}
+.result-line .r1{font-family:'Marcellus',serif;font-size:22px}
+.result-line .r2{font-size:13px;color:var(--ink-soft);margin-top:3px}
+.result-line.hit .r1{color:var(--teal)}
+.result-line.miss .r1{color:var(--rose)}
+.next-btn{display:block;width:100%;padding:17px;border-radius:20px;margin-top:10px;
+  background:linear-gradient(135deg,var(--violet),#9B7BF0);color:#fff;font-size:16px;font-weight:600;
+  box-shadow:0 8px 20px rgba(124,92,224,.35)}
+.next-btn:disabled{opacity:.4;box-shadow:none}
+.ghost-btn{display:block;width:100%;padding:14px;border-radius:18px;margin-top:10px;
+  background:var(--violet-soft);color:var(--violet);font-weight:600;font-size:14.5px}
+
+.focus-hint{display:flex;align-items:center;gap:10px;background:var(--violet-soft);border-radius:16px;
+  padding:12px 14px;margin-bottom:14px;font-size:13px;color:#584A9E}
+
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid #F0EDF9;font-size:14px}
+.stat-row:last-child{border:none}
+.stat-row b{font-size:15px}
+.delta-pos{color:var(--teal);font-weight:700}
+.delta-neg{color:var(--ink-soft)}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.badge{aspect-ratio:1;border-radius:18px;background:#FBFAFF;border:1px solid #ECE7FA;display:grid;place-items:center;font-size:26px;position:relative}
+.badge.locked{filter:grayscale(1);opacity:.35}
+.badge .tt{position:absolute;bottom:4px;font-size:8px;color:var(--ink-soft);letter-spacing:.3px}
+
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:480px;margin:0 auto;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-top:1px solid #ECE7FA;
+  display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;border-radius:14px;color:var(--ink-soft)}
+nav button .nem{font-size:22px;line-height:1}
+nav button .ntx{font-size:10.5px;font-weight:600;letter-spacing:.3px}
+nav button.on{color:var(--violet);background:var(--violet-soft)}
+
+.modal{position:fixed;inset:0;z-index:100;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(46,42,92,.35);backdrop-filter:blur(3px)}
+.modal.open{display:flex;animation:fadeUp .25s ease}
+.sheet{background:var(--bg);width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;
+  border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom))}
+.grab{width:44px;height:5px;border-radius:99px;background:#D8D2EE;margin:6px auto 14px}
+.sheet h2{font-size:21px;margin-bottom:4px}
+.sheet .sub{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin-bottom:14px}
+.lesson-body{font-size:14.5px;line-height:1.65;color:#454170}
+.lesson-body p{margin-bottom:12px}
+.fieldwork{background:var(--gold-soft);border-radius:14px;padding:11px 13px;font-size:13px;color:#8A5E0B;margin-bottom:12px}
+.quiz-opt{display:block;width:100%;text-align:left;background:var(--card);border-radius:16px;
+  box-shadow:var(--shadow-sm);padding:15px 16px;margin-bottom:10px;font-size:14.5px;border:2.5px solid transparent}
+.quiz-opt.right{border-color:var(--teal);background:var(--teal-soft)}
+.quiz-opt.wrong{border-color:var(--rose);background:var(--rose-soft)}
+.quiz-opt.picked{border-color:var(--violet);background:var(--violet-soft)}
+.breath-circle{width:150px;height:150px;border-radius:50%;margin:18px auto;
+  background:radial-gradient(circle at 35% 30%,#D9CCFF,var(--violet));display:grid;place-items:center;
+  color:#fff;font-weight:600;font-size:15px;transform:scale(.72);transition:transform 3.8s ease-in-out;
+  box-shadow:0 10px 30px rgba(124,92,224,.35)}
+.breath-circle.in{transform:scale(1.05)}
+.breath-circle.long{transition-duration:5.5s}
+.zener-row{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.zener{width:58px;height:74px;border-radius:14px;background:var(--card);box-shadow:var(--shadow-sm);
+  display:grid;place-items:center;font-size:26px;color:var(--violet);border:2.5px solid transparent}
+.zener.pop{border-color:var(--gold);background:var(--gold-soft)}
+.timer-big{font-family:'Marcellus',serif;font-size:40px;text-align:center;margin:8px 0}
+.tagline{font-family:'Marcellus',serif;font-size:16px;text-align:center;color:var(--violet);margin:4px 0 12px}
+.viz-grid{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.viz-cell{width:64px;height:64px;border-radius:16px;background:var(--card);box-shadow:var(--shadow-sm);
+  display:grid;place-items:center;font-size:30px}
+.pair-row{display:flex;gap:10px;margin-bottom:10px}
+.pair-row .quiz-opt{flex:1;text-align:center;margin-bottom:0}
+
+#toast{position:fixed;top:calc(16px + env(safe-area-inset-top));left:50%;
+  transform:translateX(-50%) translateY(-90px);background:var(--ink);color:#fff;padding:12px 20px;
+  border-radius:99px;font-size:14px;font-weight:600;z-index:200;
+  transition:transform .4s cubic-bezier(.34,1.3,.5,1);box-shadow:0 10px 26px rgba(46,42,92,.4);
+  display:flex;align-items:center;gap:8px;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.bad{background:var(--rose)}
+.confetti{position:fixed;top:-12px;z-index:150;font-size:18px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(540deg);opacity:.7}}
+
+/* living third eye */
+.eyeAnim{transform-origin:50% 50%}
+.eyeAnim.blink{animation:blink .26s ease}
+@keyframes blink{0%,100%{transform:scaleY(1)}45%,60%{transform:scaleY(.06)}}
+.pupil{transition:transform .55s cubic-bezier(.3,.9,.4,1)}
+.iris-glow{animation:irisGlow 3.4s ease-in-out infinite;transform-origin:32px 32px}
+@keyframes irisGlow{0%,100%{opacity:.16;transform:scale(1)}50%{opacity:.34;transform:scale(1.12)}}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <svg class="eye-emblem eyeAnim" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 14 C46 14 58 32 58 32 C58 32 46 50 32 50 C18 50 6 32 6 32 C6 32 18 14 32 14 Z" fill="#EDE7FF" stroke="#7C5CE0" stroke-width="2.5"/>
+      <g class="pupil">
+        <circle class="iris-glow" cx="32" cy="32" r="14" fill="#7C5CE0" opacity=".22"/>
+        <circle id="iris" cx="32" cy="32" r="11" fill="#7C5CE0"/>
+        <circle cx="32" cy="32" r="4.5" fill="#2E2A5C"/>
+        <circle cx="35" cy="29" r="1.8" fill="#fff"/>
+      </g>
+      <path d="M32 6 L34 12 L30 12 Z" fill="#E8A93D"/>
+    </svg>
+    <div class="brand"><h1>Third Eye</h1><p>ESP training studio</p></div>
+    <div class="lvl-chip"><div class="n" id="lvlNum">1</div><div class="t">LEVEL</div></div>
+  </header>
+  <div class="xpbar"><i id="xpFill"></i></div>
+  <div class="xplabel" id="xpLabel">0 XP</div>
+
+  <!-- HOME -->
+  <main id="view-home" class="active">
+    <div class="card hero">
+      <svg class="big-eye eyeAnim" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 14 C46 14 58 32 58 32 C58 32 46 50 32 50 C18 50 6 32 6 32 C6 32 18 14 32 14 Z" fill="#fff" stroke="#7C5CE0" stroke-width="2"/>
+        <defs><radialGradient id="g1"><stop offset="0%" stop-color="#B79BFF"/><stop offset="100%" stop-color="#7C5CE0"/></radialGradient></defs>
+        <g class="pupil">
+          <circle class="iris-glow" cx="32" cy="32" r="14.5" fill="#7C5CE0" opacity=".22"/>
+          <circle cx="32" cy="32" r="11" fill="url(#g1)"/>
+          <circle cx="32" cy="32" r="4.5" fill="#2E2A5C"/>
+          <circle cx="35" cy="29" r="1.8" fill="#fff"/>
+        </g>
+      </svg>
+      <h2>Awaken your intuition</h2>
+      <p class="sub">The Academy trains your sight step by step. Training grounds test it against pure chance — misses <b>cost more than hits earn</b>, and every outcome is sealed only <b>after</b> you commit.</p>
+      <div class="hero-stats">
+        <div class="hstat"><div class="v" id="hAttempts">0</div><div class="k">Guesses</div></div>
+        <div class="hstat"><div class="v" id="hHits">0</div><div class="k">Hits</div></div>
+        <div class="hstat"><div class="v" id="hStreak">0</div><div class="k">Best streak</div></div>
+      </div>
+    </div>
+    <button class="big-btn" data-nav="learn">
+      <div class="ic" style="background:var(--gold-soft)">🎓</div>
+      <div class="tx"><b>Academy</b><span>Daily sadhana + 3 courses · <span id="homeLearnProg">0/18</span> gates</span></div>
+      <div class="go">›</div>
+    </button>
+    <button class="big-btn" data-nav="train">
+      <div class="ic" style="background:var(--violet-soft)">🔮</div>
+      <div class="tx"><b>Training grounds</b><span>Stake your XP against pure chance</span></div>
+      <div class="go">›</div>
+    </button>
+    <button class="big-btn" data-nav="stats">
+      <div class="ic" style="background:var(--teal-soft)">📊</div>
+      <div class="tx"><b>Your readings</b><span>Hit rates vs chance, badges</span></div>
+      <div class="go">›</div>
+    </button>
+  </main>
+
+  <!-- LEARN -->
+  <main id="view-learn">
+    <div class="sadhana-head">
+      <div><b>🕉️ Daily Sadhana</b><br><span>Repeatable practice — resets every day</span></div>
+      <div class="dstreak">🔥 <span id="dstreakNum">0</span>-day</div>
+    </div>
+    <div class="daily-strip" id="dailyStrip"></div>
+
+    <div class="card" style="padding:16px 20px">
+      <div class="eyebrow">The Journey</div>
+      <h2 id="courseTitle">Course 1 · Foundation</h2>
+      <p class="sub" id="courseDesc"></p>
+    </div>
+    <div class="course-tabs">
+      <button class="ctab on" data-course="0">Foundation<small>Still the mind</small></button>
+      <button class="ctab" data-course="1">Perception<small>Open the aperture</small></button>
+      <button class="ctab" data-course="2">Discipline<small>The viewer's way</small></button>
+    </div>
+    <div class="path" id="pathList"></div>
+  </main>
+
+  <!-- TRAIN -->
+  <main id="view-train">
+    <div id="trainUnlocked">
+      <div class="card" style="padding:16px 20px">
+        <div class="eyebrow">Training grounds</div>
+        <h2>Choose your trial</h2>
+        <p class="sub">Every trial is a stake: hits pay XP, misses cost <b>more</b>. Run out of XP and the grounds close. Balance: <b id="trainXp">0</b> XP</p>
+      </div>
+      <div class="mode-grid">
+        <button class="mode wide" data-game="coin">
+          <span class="em">🪙</span>
+          <div style="flex:1"><b>Coin Oracle</b><span> · Beginner</span><br><span>Call heads or tails before the flip</span></div>
+          <div style="text-align:right"><span class="chance">chance 50%</span><br><span class="stake">+10 / <b>−15</b></span></div>
+        </button>
+        <button class="mode" data-game="box3"><span class="em">📦</span><b>Three Boxes</b><span>Find the golden ball</span><br><span class="chance">chance 33%</span> <span class="stake">+15/<b>−20</b></span></button>
+        <button class="mode" data-game="box4"><span class="em">📦</span><b>Four Boxes</b><span>Harder hunt</span><br><span class="chance">chance 25%</span> <span class="stake">+20/<b>−25</b></span></button>
+        <button class="mode wide" data-game="box5">
+          <span class="em">🎁</span>
+          <div style="flex:1"><b>Five Boxes</b><span> · Expert</span><br><span>Master tier — trust the pull</span></div>
+          <div style="text-align:right"><span class="chance">chance 20%</span><br><span class="stake">+25 / <b>−30</b></span></div>
+        </button>
+      </div>
+    </div>
+    <div id="trainLocked" style="display:none">
+      <div class="card lock-card">
+        <span class="lockem">⛩️</span>
+        <h2>The grounds are closed</h2>
+        <p class="sub" style="margin-top:6px">Your XP has run dry. A seer without focus must rest — or return to study.</p>
+        <div class="cooldown-num" id="cooldownNum">10:00</div>
+        <p class="sub">Meditation cool-off — when it ends, claim <b>+30 XP</b> and re-enter.</p>
+        <button class="next-btn" id="claimBtn" disabled>Meditating…</button>
+        <button class="ghost-btn" data-nav="learn">🎓 Or earn XP in the Academy</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- GAME -->
+  <main id="view-game">
+    <div class="game-top">
+      <button class="back-btn" id="gameBack" aria-label="Back">‹</button>
+      <div class="game-title"><b id="gTitle">Coin Oracle</b><span id="gSub">Call it, then flip</span></div>
+      <div class="streak-pill">🔥 <span id="gStreak">0</span></div>
+    </div>
+    <div class="session-bar">
+      <div class="sess"><div class="v" id="sTries">0</div><div class="k">Trials</div></div>
+      <div class="sess"><div class="v" id="sHits">0</div><div class="k">Hits</div></div>
+      <div class="sess"><div class="v" id="sRate">—</div><div class="k">Hit rate</div></div>
+      <div class="sess"><div class="v" id="sChance">50%</div><div class="k">Chance</div></div>
+    </div>
+    <div class="focus-hint">🧘 <span>Only call it when you feel a pull. A forced guess costs more than it pays.</span></div>
+    <div class="card" style="padding:14px" id="gameCard">
+      <div id="coinArea">
+        <div class="coin-stage">
+          <div class="coin" id="coin"><div class="face heads">H</div><div class="face tails">T</div></div>
+        </div>
+        <div class="pick-row">
+          <button class="pick h" data-pick="H"><span class="em">👑</span>Heads</button>
+          <button class="pick t" data-pick="T"><span class="em">🌙</span>Tails</button>
+        </div>
+      </div>
+      <div id="boxArea" style="display:none"><div class="box-stage" id="boxStage"></div></div>
+      <div class="result-line" id="resultLine"><div class="r1" id="r1">&nbsp;</div><div class="r2" id="r2">Make your call</div></div>
+      <button class="next-btn" id="nextBtn" disabled>Next trial</button>
+    </div>
+  </main>
+
+  <!-- STATS -->
+  <main id="view-stats">
+    <div class="card" style="padding:16px 20px">
+      <div class="eyebrow">Your readings</div>
+      <h2>Signal vs noise</h2>
+      <p class="sub">A true signal shows a hit rate consistently <b>above</b> the chance line over many trials.</p>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px;margin-bottom:6px">Hit rates</h2>
+      <div id="statRows"></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:16px;margin-bottom:2px">Badges</h2>
+      <p class="sub">Earned through gates, streaks and daily practice.</p>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+    <button class="ghost-btn" id="resetBtn">Reset all progress</button>
+  </main>
+</div>
+
+<nav>
+  <button data-nav="home" class="on"><span class="nem">🏠</span><span class="ntx">Home</span></button>
+  <button data-nav="learn"><span class="nem">🎓</span><span class="ntx">Academy</span></button>
+  <button data-nav="train"><span class="nem">🔮</span><span class="ntx">Train</span></button>
+  <button data-nav="stats"><span class="nem">📊</span><span class="ntx">Stats</span></button>
+</nav>
+
+<div class="modal" id="modal"><div class="sheet"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div id="toast">✨ <span id="toastTx"></span></div>
+
+<script>
+"use strict";
+/* ================= STATE ================= */
+const store = {
+  get(k,f){ try{ const v=localStorage.getItem("te_"+k); return v===null?f:JSON.parse(v);}catch(e){ return (this.mem&&k in this.mem)?this.mem[k]:f; } },
+  set(k,v){ try{ localStorage.setItem("te_"+k, JSON.stringify(v)); }catch(e){ this.mem=this.mem||{}; this.mem[k]=v; } }
+};
+function freshState(){
+  return { xp:0, attempts:0, hits:0, bestStreak:0,
+    modes:{coin:{a:0,h:0},box3:{a:0,h:0},box4:{a:0,h:0},box5:{a:0,h:0}},
+    courses:[Array(7).fill(false),Array(5).fill(false),Array(6).fill(false)],
+    badges:{}, cooldownEnd:0,
+    daily:{date:"",done:{}}, dailyStreak:0, lastFullDay:"" };
+}
+let S = store.get("state3", freshState());
+const save=()=>store.set("state3",S);
+const today=()=>new Date().toISOString().slice(0,10);
+
+function levelOf(xp){ let lvl=1, need=100, cum=0; while(xp>=cum+need){cum+=need;lvl++;need=100+(lvl-1)*60;} return {lvl,cum,need}; }
+
+function addXP(n){
+  const before=levelOf(S.xp).lvl;
+  S.xp=Math.max(0,S.xp+n);
+  const after=levelOf(S.xp).lvl;
+  save(); renderHUD();
+  if(after>before){ toast("🌟 Level "+after+" — your sight sharpens"); confetti(26); buzz([30,40,60]); }
+  if(n<0){
+    const bar=document.querySelector(".xpbar");
+    bar.classList.add("shake"); setTimeout(()=>bar.classList.remove("shake"),450);
+  }
+  if(S.xp<=0) checkLock();
+}
+function renderHUD(){
+  const {lvl,cum,need}=levelOf(S.xp);
+  document.getElementById("lvlNum").textContent=lvl;
+  const fill=document.getElementById("xpFill");
+  fill.style.width=Math.min(100,(S.xp-cum)/need*100)+"%";
+  fill.classList.toggle("danger",S.xp<30);
+  document.getElementById("xpLabel").textContent=S.xp+" XP · "+(cum+need-S.xp)+" to next level";
+  document.getElementById("hAttempts").textContent=S.attempts;
+  document.getElementById("hHits").textContent=S.hits;
+  document.getElementById("hStreak").textContent=S.bestStreak;
+  document.getElementById("homeLearnProg").textContent=S.courses.flat().filter(Boolean).length+"/18";
+  document.getElementById("trainXp").textContent=S.xp;
+  document.getElementById("dstreakNum").textContent=S.dailyStreak;
+  const iris=document.getElementById("iris");
+  if(iris) iris.setAttribute("r",Math.min(13,9+lvl*0.5));
+}
+
+/* ================= UTILS ================= */
+function rnd(n){ const b=new Uint32Array(1);
+  if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(b);return b[0]%n;}
+  return Math.floor(Math.random()*n); }
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+function buzzBad(){ buzz([120,60,120,60,220]); }
+let toastT;
+function toast(msg,bad){
+  const t=document.getElementById("toast");
+  t.classList.toggle("bad",!!bad);
+  document.getElementById("toastTx").textContent=msg;
+  t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function confetti(n){
+  const ems=["✨","⭐","💜","🌟","🔶","🟣"];
+  for(let i=0;i<n;i++){
+    const s=document.createElement("span");
+    s.className="confetti"; s.textContent=ems[rnd(ems.length)];
+    s.style.left=(5+Math.random()*90)+"vw";
+    s.style.animationDuration=(1.6+Math.random()*1.4)+"s";
+    s.style.fontSize=(13+Math.random()*14)+"px";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),3200);
+  }
+}
+function awardBadge(id,label){
+  if(S.badges[id])return;
+  S.badges[id]=true; save();
+  toast("🏅 Badge earned: "+label); confetti(18); buzz([20,30,20]);
+  renderBadges();
+}
+
+/* ================= NAV + LOCKOUT ================= */
+const views=["home","learn","train","stats","game"];
+function nav(v){
+  if(v==="train") checkLock();
+  views.forEach(x=>document.getElementById("view-"+x).classList.remove("active"));
+  document.getElementById("view-"+v).classList.add("active");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.nav===v));
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{buzz(8);nav(b.dataset.nav);}));
+
+const COOLDOWN_MIN=10;
+let cdTimer=null;
+function checkLock(){
+  const locked=S.xp<=0;
+  document.getElementById("trainUnlocked").style.display=locked?"none":"block";
+  document.getElementById("trainLocked").style.display=locked?"block":"none";
+  if(locked){
+    if(!S.cooldownEnd){ S.cooldownEnd=Date.now()+COOLDOWN_MIN*60*1000; save(); }
+    tickCooldown();
+    if(cdTimer)clearInterval(cdTimer);
+    cdTimer=setInterval(tickCooldown,1000);
+    if(document.getElementById("view-game").classList.contains("active")) nav("train");
+  } else {
+    S.cooldownEnd=0;
+    if(cdTimer){clearInterval(cdTimer);cdTimer=null;}
+  }
+}
+function tickCooldown(){
+  const left=Math.max(0,S.cooldownEnd-Date.now());
+  const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+  document.getElementById("cooldownNum").textContent=m+":"+String(s).padStart(2,"0");
+  const btn=document.getElementById("claimBtn");
+  if(left<=0){btn.disabled=false;btn.textContent="🧘 Claim +30 XP and re-enter";}
+  else{btn.disabled=true;btn.textContent="Meditating…";}
+}
+document.getElementById("claimBtn").addEventListener("click",()=>{
+  S.cooldownEnd=0; save();
+  addXP(30); toast("🧘 Rested. +30 XP"); confetti(12);
+  checkLock();
+});
+
+/* ================= DAILY SADHANA ================= */
+const DAILIES=[
+  {id:"breath",em:"🌬️",name:"Stillness",desc:"3 slow breaths",xp:8},
+  {id:"flash",em:"⚡",name:"Flash drill",desc:"3 catches",xp:8},
+  {id:"viz",em:"🧿",name:"Mind's eye",desc:"Recall the row",xp:8},
+  {id:"zener",em:"🎴",name:"Zener five",desc:"5 quick calls",xp:8},
+  {id:"ideo",em:"✍️",name:"Ideogram",desc:"3 instant marks",xp:8},
+];
+function checkDailyReset(){
+  if(S.daily.date!==today()){
+    S.daily={date:today(),done:{}}; save();
+  }
+}
+function renderDailies(){
+  checkDailyReset();
+  const el=document.getElementById("dailyStrip"); el.innerHTML="";
+  DAILIES.forEach(d=>{
+    const done=!!S.daily.done[d.id];
+    const b=document.createElement("button");
+    b.className="dcard"+(done?" done":"");
+    b.innerHTML='<span class="em">'+(done?"✅":d.em)+'</span><b>'+d.name+'</b><span>'+d.desc+'</span><br><span class="dxp">'+(done?"Done":"+"+d.xp+" XP")+'</span>';
+    b.addEventListener("click",()=>{
+      if(done){toast("✅ Already done today — return tomorrow");return;}
+      buzz(8); openDaily(d.id);
+    });
+    el.appendChild(b);
+  });
+}
+function completeDaily(id){
+  checkDailyReset();
+  if(S.daily.done[id]) return;
+  S.daily.done[id]=true;
+  addXP(DAILIES.find(d=>d.id===id).xp);
+  if(DAILIES.every(d=>S.daily.done[d.id])){
+    /* full day — streak logic */
+    const y=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    S.dailyStreak = (S.lastFullDay===y) ? S.dailyStreak+1 : 1;
+    S.lastFullDay=today();
+    addXP(15);
+    toast("🕉️ Sadhana complete! +15 XP bonus · "+S.dailyStreak+"-day streak");
+    confetti(22);
+    if(S.dailyStreak>=7) awardBadge("sadhana7","Seven Dawns (7-day sadhana)");
+  }
+  save(); renderDailies(); renderHUD(); closeModal();
+}
+function openDaily(id){
+  if(id==="breath") drillBreath(3,false,()=>completeDaily("breath"));
+  if(id==="flash") drillFlash({flashMs:140,need:3,penalty:0,cards:5},()=>completeDaily("flash"));
+  if(id==="viz") drillViz(1,0,()=>completeDaily("viz"));
+  if(id==="zener") drillZenerFive(()=>completeDaily("zener"));
+  if(id==="ideo") drillIdeogram(()=>completeDaily("ideo"));
+}
+
+/* ================= TRAINING GAMES ================= */
+const GAMES={
+  coin:{title:"Coin Oracle",sub:"Call it, then flip",n:2,chance:"50%",win:10,lose:15},
+  box3:{title:"Three Boxes",sub:"Where does the ball hide?",n:3,chance:"33%",win:15,lose:20},
+  box4:{title:"Four Boxes",sub:"Where does the ball hide?",n:4,chance:"25%",win:20,lose:25},
+  box5:{title:"Five Boxes",sub:"Expert — trust the pull",n:5,chance:"20%",win:25,lose:30},
+};
+let G={id:"coin",tries:0,hits:0,streak:0,busy:false};
+
+document.querySelectorAll("[data-game]").forEach(b=>b.addEventListener("click",()=>{
+  if(S.xp<=0){checkLock();return;}
+  buzz(8); openGame(b.dataset.game);
+}));
+document.getElementById("gameBack").addEventListener("click",()=>{buzz(8);nav("train");});
+
+function openGame(id){
+  G={id,tries:0,hits:0,streak:0,busy:false};
+  const g=GAMES[id];
+  document.getElementById("gTitle").textContent=g.title;
+  document.getElementById("gSub").textContent="Hit +"+g.win+" XP · Miss −"+g.lose+" XP";
+  document.getElementById("sChance").textContent=g.chance;
+  document.getElementById("coinArea").style.display=id==="coin"?"block":"none";
+  document.getElementById("boxArea").style.display=id==="coin"?"none":"block";
+  if(id!=="coin") buildBoxes(g.n);
+  resetRound(); updateSession(); nav("game");
+}
+function updateSession(){
+  document.getElementById("sTries").textContent=G.tries;
+  document.getElementById("sHits").textContent=G.hits;
+  document.getElementById("sRate").textContent=G.tries?Math.round(G.hits/G.tries*100)+"%":"—";
+  document.getElementById("gStreak").textContent=G.streak;
+}
+function setResult(cls,big,small){
+  const rl=document.getElementById("resultLine");
+  rl.className="result-line "+(cls||"");
+  document.getElementById("r1").innerHTML=big||"&nbsp;";
+  document.getElementById("r2").textContent=small||"";
+}
+function resetRound(){
+  G.busy=false;
+  document.getElementById("nextBtn").disabled=true;
+  setResult("","&nbsp;","Make your call");
+  const coin=document.getElementById("coin");
+  coin.classList.remove("spin-h","spin-t"); void coin.offsetWidth;
+  document.querySelectorAll("#coinArea .pick").forEach(p=>{p.disabled=false;p.classList.remove("chosen");});
+  if(G.id!=="coin") buildBoxes(GAMES[G.id].n);
+}
+document.getElementById("nextBtn").addEventListener("click",()=>{
+  if(S.xp<=0){buzzBad();toast("⛩️ Out of XP — the grounds close",true);nav("train");return;}
+  buzz(8); resetRound();
+});
+
+function recordOutcome(hit){
+  const g=GAMES[G.id];
+  G.tries++; S.attempts++;
+  const m=S.modes[G.id]; m.a++;
+  if(hit){
+    G.hits++; S.hits++; m.h++; G.streak++;
+    if(G.streak>S.bestStreak)S.bestStreak=G.streak;
+    addXP(g.win);
+    if(G.streak===3){toast("🔥 3 streak! The veil thins…");confetti(14);}
+    if(G.streak>=5)awardBadge("streak5","Seer's Streak (5 in a row)");
+    buzz([20,30,50]);
+  }else{
+    G.streak=0;
+    addXP(-g.lose);
+    buzzBad();
+    const gc=document.getElementById("gameCard");
+    gc.classList.add("shake"); setTimeout(()=>gc.classList.remove("shake"),450);
+    toast("−"+g.lose+" XP",true);
+  }
+  if(S.attempts>=50)awardBadge("t50","Dedicated Diviner (50 trials)");
+  if(S.attempts>=100)awardBadge("t100","Century of Sight (100 trials)");
+  save(); updateSession(); renderHUD(); renderStats();
+}
+
+/* coin */
+document.querySelectorAll("#coinArea .pick").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    if(G.busy)return; G.busy=true; buzz(10);
+    btn.classList.add("chosen");
+    document.querySelectorAll("#coinArea .pick").forEach(p=>p.disabled=true);
+    const pick=btn.dataset.pick;
+    const outcome=rnd(2)===0?"H":"T";           /* sealed AFTER the pick */
+    const coin=document.getElementById("coin");
+    setResult("","…","The coin is in the air");
+    requestAnimationFrame(()=>coin.classList.add(outcome==="H"?"spin-h":"spin-t"));
+    setTimeout(()=>{
+      const hit=pick===outcome;
+      setResult(hit?"hit":"miss",
+        hit?"✨ Hit! It's "+(outcome==="H"?"Heads":"Tails"):"It's "+(outcome==="H"?"Heads":"Tails"),
+        hit?"+"+GAMES.coin.win+" XP · streak "+(G.streak+1):"−"+GAMES.coin.lose+" XP · breathe, re-center");
+      recordOutcome(hit);
+      document.getElementById("nextBtn").disabled=false;
+    },1450);
+  });
+});
+
+/* boxes */
+function buildBoxes(n){
+  const stage=document.getElementById("boxStage");
+  stage.className="box-stage n"+n; stage.innerHTML="";
+  for(let i=0;i<n;i++){
+    const w=document.createElement("div");w.className="boxwrap";
+    const ball=document.createElement("div");ball.className="ball";
+    const b=document.createElement("button");b.className="boxbtn";
+    b.innerHTML='<span class="qn">?</span>';
+    b.setAttribute("aria-label","Box "+(i+1));
+    b.addEventListener("click",()=>pickBox(i,n));
+    w.appendChild(ball);w.appendChild(b);stage.appendChild(w);
+  }
+}
+function pickBox(i,n){
+  if(G.busy)return; G.busy=true; buzz(10);
+  const wraps=[...document.querySelectorAll("#boxStage .boxwrap")];
+  wraps.forEach(w=>w.querySelector(".boxbtn").disabled=true);
+  wraps[i].querySelector(".boxbtn").classList.add("chosen");
+  const ballAt=rnd(n);                          /* sealed only AFTER the tap */
+  setResult("","…","Lifting the boxes");
+  setTimeout(()=>{
+    wraps.forEach((w,idx)=>{
+      setTimeout(()=>{
+        w.querySelector(".boxbtn").classList.add("lift");
+        if(idx===ballAt)w.querySelector(".ball").classList.add("show");
+      },idx*140);
+    });
+    setTimeout(()=>{
+      const hit=i===ballAt;
+      const g=GAMES[G.id];
+      setResult(hit?"hit":"miss",
+        hit?"✨ Hit! Box "+(ballAt+1)+" it is":"The ball was in box "+(ballAt+1),
+        hit?"+"+g.win+" XP · streak "+(G.streak+1):"−"+g.lose+" XP · steady now");
+      recordOutcome(hit);
+      document.getElementById("nextBtn").disabled=false;
+    },n*140+380);
+  },350);
+}
+
+/* ================= ACADEMY — THE JOURNEY ================= */
+const WRONG_QUIZ_XP=10;
+
+const COURSES=[
+ { name:"Course 1 · Foundation",
+   desc:"Before you can hear the whisper, you must silence the room. This course builds the ground every tradition starts from: stillness, catching first impressions, and telling signal from mental noise.",
+   gates:[
+    {icon:"👁️",skill:"Orientation",title:"Gate 1 · The Map",desc:"What ESP training actually trains",xp:30},
+    {icon:"🌬️",skill:"Stillness",title:"Gate 2 · The Still Mind",desc:"Guided breath — your core tool",xp:30},
+    {icon:"⚡",skill:"First impressions",title:"Gate 3 · First Impressions",desc:"Catch the instant flash",xp:35},
+    {icon:"🤫",skill:"Noise control",title:"Gate 4 · Signal vs Noise",desc:"Sort true impressions from chatter",xp:40,risk:true},
+    {icon:"🎲",skill:"Calibration",title:"Gate 5 · Know Thy Chance",desc:"The honest measuring stick",xp:40},
+    {icon:"🪙",skill:"Commitment",title:"Gate 6 · The Five Calls",desc:"Live trial: commit fast",xp:50},
+    {icon:"🔮",skill:"Dedication",title:"Gate 7 · The Seer's Oath",desc:"Commit to daily practice",xp:60},
+   ]},
+ { name:"Course 2 · Perception",
+   desc:"Open the aperture. Drawn from the Duke card laboratory and the ganzfeld tradition: strengthen the mind's eye, quiet the outer senses, and let faint imagery surface — then measure it without mercy.",
+   gates:[
+    {icon:"🃏",skill:"Lab heritage",title:"Trial 1 · The Card Laboratory",desc:"How ESP became measurable",xp:60,risk:true},
+    {icon:"🧿",skill:"Visualization",title:"Trial 2 · The Mind's Eye",desc:"Hold images after they vanish",xp:70,risk:true},
+    {icon:"🌊",skill:"Deep stillness",title:"Trial 3 · Deep Stillness",desc:"6 long breaths, no skipping",xp:60},
+    {icon:"🎴",skill:"Target practice",title:"Trial 4 · The Zener Run",desc:"10 card calls · beat chance",xp:90,risk:true},
+    {icon:"🌫️",skill:"Receptive state",title:"Trial 5 · The Ganzfeld Gate",desc:"Sensory-quiet target hunt",xp:100,risk:true},
+   ]},
+ { name:"Course 3 · Discipline",
+   desc:"The viewer's way. Remote-viewing labs discovered that structure beats talent: record impressions before any reveal, never edit after, and let long honest runs be your only judge.",
+   gates:[
+    {icon:"🗺️",skill:"Protocol",title:"Ascent 1 · The Viewer's Law",desc:"Describe first, reveal after",xp:80,risk:true},
+    {icon:"📝",skill:"Blind session",title:"Ascent 2 · The Viewer's Session",desc:"Record 3 impressions, then reveal",xp:120,risk:true},
+    {icon:"⏳",skill:"Precognition",title:"Ascent 3 · The Precognition Trial",desc:"Call 3 flips in advance",xp:120,risk:true},
+    {icon:"👁️‍🗨️",skill:"Peak focus",title:"Ascent 4 · Iron Focus",desc:"Near-subliminal flashes",xp:120,risk:true},
+    {icon:"🏔️",skill:"Endurance",title:"Ascent 5 · The Long Run",desc:"15 calls · stay quiet inside",xp:150,risk:true},
+    {icon:"👑",skill:"Mastery",title:"Ascent 6 · The Master's Oath",desc:"A longer, deeper vow",xp:200},
+   ]},
+];
+let curCourse=0;
+
+function courseUnlocked(c){ return c===0 || S.courses[c-1].every(Boolean); }
+document.querySelectorAll(".ctab").forEach(t=>t.addEventListener("click",()=>{
+  const c=+t.dataset.course;
+  if(!courseUnlocked(c)){buzzBad();toast("🔒 Finish "+COURSES[c-1].name.split("·")[1].trim()+" first",true);return;}
+  buzz(8); curCourse=c; renderPath();
+}));
+
+function renderPath(){
+  document.querySelectorAll(".ctab").forEach((t,i)=>{
+    t.classList.toggle("on",i===curCourse);
+    t.classList.toggle("locked",!courseUnlocked(i));
+  });
+  document.getElementById("courseTitle").textContent=COURSES[curCourse].name;
+  document.getElementById("courseDesc").textContent=COURSES[curCourse].desc;
+  const el=document.getElementById("pathList"); el.innerHTML="";
+  COURSES[curCourse].gates.forEach((g,i)=>{
+    const done=S.courses[curCourse][i];
+    const locked=!done && i>0 && !S.courses[curCourse][i-1];
+    const b=document.createElement("button");
+    b.className="step"+(done?" done":"")+(locked?" locked":"");
+    b.innerHTML='<div class="orb">'+(done?"✅":locked?"🔒":g.icon)+'</div>'+
+      '<div class="tx"><span class="skill-tag">'+g.skill+'</span><b>'+g.title+'</b><span>'+g.desc+'</span>'+
+      (g.risk&&!done?'<span class="risk-note">⚠ mistakes cost XP here</span>':"")+'</div>'+
+      '<span class="xp-tag">'+(done?"Cleared":"+"+g.xp+" XP")+'</span>';
+    b.addEventListener("click",()=>{
+      if(locked){buzzBad();toast("🔒 Clear the previous gate first",true);return;}
+      buzz(8); openGate(curCourse,i);
+    });
+    el.appendChild(b);
+  });
+}
+function clearGate(c,i){
+  if(!S.courses[c][i]){
+    S.courses[c][i]=true; save();
+    addXP(COURSES[c].gates[i].xp);
+    toast("✅ Gate cleared! +"+COURSES[c].gates[i].xp+" XP");
+    confetti(20);
+    if(S.courses[c].every(Boolean))
+      awardBadge("course"+(c+1),COURSES[c].name.split("·")[1].trim()+" complete");
+  }
+  renderPath(); renderHUD(); closeModal();
+}
+function quizPenalty(){ addXP(-WRONG_QUIZ_XP); buzzBad(); toast("−"+WRONG_QUIZ_XP+" XP — feel again",true); }
+
+/* modal */
+const modal=document.getElementById("modal");
+function openModal(html){ document.getElementById("sheetBody").innerHTML=html; modal.classList.add("open"); }
+function closeModal(){ modal.classList.remove("open"); }
+modal.addEventListener("click",e=>{ if(e.target===modal) closeModal(); });
+
+function quizGate(c,i,title,intro,fieldwork,q,opts,right,explain){
+  openModal('<h2>'+title+'</h2><p class="sub">'+intro+'</p>'+
+    (fieldwork?'<div class="fieldwork">🌿 <b>Field practice:</b> '+fieldwork+'</div>':"")+
+    '<div class="lesson-body"><p><b>'+q+'</b></p></div>'+
+    opts.map((o,idx)=>'<button class="quiz-opt" data-i="'+idx+'">'+o+'</button>').join("")+
+    '<p class="sub" id="qExplain" style="margin-top:8px"></p>');
+  document.querySelectorAll(".quiz-opt").forEach(b=>{
+    b.addEventListener("click",()=>{
+      if(+b.dataset.i===right){
+        b.classList.add("right"); buzz([20,30,40]);
+        document.getElementById("qExplain").innerHTML="✅ "+explain;
+        setTimeout(()=>clearGate(c,i),1400);
+      }else{
+        b.classList.add("wrong"); quizPenalty();
+        document.getElementById("qExplain").textContent="Not quite — that answer cost you XP.";
+        setTimeout(()=>b.classList.remove("wrong"),700);
+      }
+    });
+  });
+}
+function doubleQuiz(c,i,title,intro,fieldwork,qs){
+  let step=0;
+  function render(){
+    const q=qs[step];
+    openModal('<h2>'+title+'</h2><p class="sub">'+intro+'</p>'+
+      (fieldwork?'<div class="fieldwork">🌿 <b>Field practice:</b> '+fieldwork+'</div>':"")+
+      '<div class="lesson-body"><p><b>Question '+(step+1)+' of '+qs.length+':</b> '+q.q+'</p></div>'+
+      q.opts.map((o,idx)=>'<button class="quiz-opt" data-i="'+idx+'">'+o+'</button>').join("")+
+      '<p class="sub" id="qExplain" style="margin-top:8px"></p>');
+    document.querySelectorAll(".quiz-opt").forEach(b=>{
+      b.addEventListener("click",()=>{
+        if(+b.dataset.i===q.right){
+          b.classList.add("right"); buzz([20,30,40]);
+          document.getElementById("qExplain").innerHTML="✅ "+q.explain;
+          step++;
+          if(step>=qs.length) setTimeout(()=>clearGate(c,i),1400);
+          else setTimeout(render,1400);
+        }else{
+          b.classList.add("wrong"); quizPenalty();
+          document.getElementById("qExplain").textContent="Wrong — XP lost. Read the intro again.";
+          setTimeout(()=>b.classList.remove("wrong"),700);
+        }
+      });
+    });
+  }
+  render();
+}
+
+/* ============ REUSABLE DRILLS (used by gates AND dailies) ============ */
+function drillBreath(breaths,long,onDone){
+  openModal('<h2>🌬️ '+(long?"Deep Stillness":"The Still Mind")+'</h2>'+
+    '<p class="sub">Every tradition begins here: a quiet body lets faint impressions surface. Follow the orb for <b>'+breaths+' '+(long?"long":"slow")+' breaths</b> — inhale as it grows, exhale as it shrinks.</p>'+
+    '<div class="breath-circle'+(long?" long":"")+'" id="bc">Ready…</div>'+
+    '<div class="timer-big" id="bCount">'+breaths+' breaths left</div>');
+  const bc=document.getElementById("bc"),lbl=document.getElementById("bCount");
+  const dur=long?5600:3900;
+  let left=breaths;
+  function cycle(){
+    bc.textContent="Breathe in"; bc.classList.add("in"); buzz(15);
+    setTimeout(()=>{
+      bc.textContent="Breathe out"; bc.classList.remove("in"); buzz(15);
+      setTimeout(()=>{
+        left--; lbl.textContent=left+" breath"+(left===1?"":"es")+" left";
+        if(left>0)cycle();
+        else{bc.textContent="Still ✨";lbl.textContent="Mind quieted";setTimeout(onDone,1100);}
+      },dur);
+    },dur);
+  }
+  setTimeout(cycle,700);
+}
+
+function drillFlash(cfg,onDone){
+  const syms=["⭐","⬛","🌊","➕","⭕","🌙"].slice(0,cfg.cards);
+  let score=0;
+  openModal('<h2>⚡ '+(cfg.flashMs<=100?"Iron Focus":cfg.penalty?"Lightning Sight":"First Impressions")+'</h2>'+
+    '<p class="tagline">“Before you learn to predict, learn to see the present.”</p>'+
+    '<p class="sub">A symbol will flash for a single blink — <b>'+cfg.flashMs+'ms</b> — then vanish. Tap the one that flashed. '+cfg.need+' catches to pass.'+(cfg.penalty?' Every miss costs <b>−'+cfg.penalty+' XP</b>.':'')+'</p>'+
+    '<div class="zener-row" id="zr">'+syms.map((s,idx)=>'<button class="zener" data-i="'+idx+'">'+s+'</button>').join("")+'</div>'+
+    '<div class="timer-big" id="zMsg">Get ready…</div>');
+  const msg=document.getElementById("zMsg");
+  const cards=[...document.querySelectorAll("#zr .zener")];
+  let target=-1,canTap=false;
+  function flash(){
+    canTap=false; msg.textContent="Watch…";
+    cards.forEach(x=>x.classList.remove("pop"));
+    setTimeout(()=>{
+      target=rnd(syms.length);
+      cards[target].classList.add("pop"); buzz(10);
+      setTimeout(()=>{
+        cards[target].classList.remove("pop");
+        canTap=true; msg.textContent="Which one flashed?";
+      },cfg.flashMs);
+    },800+rnd(900));
+  }
+  cards.forEach(cd=>cd.addEventListener("click",()=>{
+    if(!canTap)return; canTap=false;
+    if(+cd.dataset.i===target){score++;buzz([20,30]);msg.textContent="✨ Caught it! "+score+"/"+cfg.need;}
+    else{
+      if(cfg.penalty){addXP(-cfg.penalty);buzzBad();msg.textContent="Missed −"+cfg.penalty+" XP · "+score+"/"+cfg.need;}
+      else{buzz(40);msg.textContent="Missed — stay soft-eyed. "+score+"/"+cfg.need;}
+    }
+    if(score>=cfg.need){msg.textContent="⚡ Sight sharpened";setTimeout(onDone,1000);}
+    else setTimeout(flash,900);
+  }));
+  setTimeout(flash,900);
+}
+
+/* Mind's Eye: memorize a row of symbols, recall one position */
+function drillViz(rounds,penalty,onDone){
+  const pool=["⭐","🌙","🔥","🌊","🌸","⚡","🗝️","🔔"];
+  let round=0;
+  function play(){
+    const row=[];
+    const used=new Set();
+    while(row.length<4){const s=pool[rnd(pool.length)];if(!used.has(s)){used.add(s);row.push(s);}}
+    openModal('<h2>🧿 The Mind\'s Eye</h2>'+
+      '<p class="sub">Remote viewers train visualization daily: see it, close the eyes, <b>hold it</b>. Memorize the row — it vanishes in 3 seconds. Then answer from your inner picture.'+(penalty?' Wrong recall costs <b>−'+penalty+' XP</b>.':'')+'</p>'+
+      '<div class="viz-grid" id="vizGrid">'+row.map(s=>'<div class="viz-cell">'+s+'</div>').join("")+'</div>'+
+      '<div class="timer-big" id="vMsg">Memorize… 3</div>'+
+      '<div id="vAnswers"></div>');
+    const msg=document.getElementById("vMsg");
+    let t=3;
+    const cd=setInterval(()=>{
+      t--; if(t>0){msg.textContent="Memorize… "+t;return;}
+      clearInterval(cd);
+      document.getElementById("vizGrid").innerHTML=[1,2,3,4].map(()=> '<div class="viz-cell">❔</div>').join("");
+      const pos=rnd(4);
+      msg.textContent="What was in position "+(pos+1)+"?";
+      /* options: the right one + 3 decoys from the pool */
+      const opts=[row[pos]];
+      while(opts.length<4){const s=pool[rnd(pool.length)];if(!opts.includes(s))opts.push(s);}
+      opts.sort(()=>Math.random()-.5);
+      document.getElementById("vAnswers").innerHTML=
+        '<div class="zener-row">'+opts.map(o=>'<button class="zener vopt" data-s="'+o+'">'+o+'</button>').join("")+'</div>';
+      document.querySelectorAll(".vopt").forEach(b=>b.addEventListener("click",()=>{
+        if(b.dataset.s===row[pos]){
+          b.classList.add("pop"); buzz([20,30]);
+          round++;
+          if(round>=rounds){msg.textContent="🧿 The inner eye holds";setTimeout(onDone,1000);}
+          else{msg.textContent="✨ Held it! Round "+(round+1)+" of "+rounds;setTimeout(play,1100);}
+        }else{
+          if(penalty){addXP(-penalty);buzzBad();}else buzz(40);
+          msg.textContent="Faded — look again."+(penalty?" −"+penalty+" XP":"");
+          setTimeout(play,1200);
+        }
+      }));
+    },1000);
+  }
+  play();
+}
+
+/* Zener five: quick daily, no penalty, +3 per hit */
+function drillZenerFive(onDone){
+  const syms=["⭐","⬛","🌊","➕","⭕"];
+  let t=0,h=0;
+  openModal('<h2>🎴 Zener Five</h2>'+
+    '<p class="sub">Five quick calls, lab style. The card is drawn only after you tap. Chance = 1 hit. Each hit pays <b>+3 XP</b> on top of the practice reward.</p>'+
+    '<div class="zener-row">'+syms.map((s,i)=>'<button class="zener z5" data-i="'+i+'">'+s+'</button>').join("")+'</div>'+
+    '<div class="timer-big" id="z5Msg">Call 1 of 5</div>');
+  const msg=document.getElementById("z5Msg");
+  document.querySelectorAll(".z5").forEach(b=>b.addEventListener("click",()=>{
+    if(t>=5)return;
+    const drawn=rnd(5); t++;
+    const hit=+b.dataset.i===drawn;
+    if(hit){h++;addXP(3);buzz([20,30]);}else buzz(30);
+    msg.textContent=(hit?"✨ Hit! ":"It was "+syms[drawn]+" · ")+(t<5?"Call "+(t+1)+" of 5":"");
+    if(t>=5){msg.textContent="Done — "+h+"/5 (chance ≈ 1)";setTimeout(onDone,1300);}
+  }));
+}
+
+/* Ideogram drill: spontaneous mark within the window — CRV Stage 1 practice */
+function drillIdeogram(onDone){
+  let caught=0, windowOpen=false, drew=false, winT=null;
+  openModal('<h2>✍️ The Ideogram</h2>'+
+    '<p class="sub">The first skill of trained viewers: when a target is called, the hand answers <b>before the mind can think</b> — one instant squiggle, not a drawing. When the pad pings and a coordinate appears, mark the pad within <b>2.5 seconds</b>. 3 catches to pass.</p>'+
+    '<div class="fieldwork">🌿 <b>Field practice:</b> keep a pen nearby today. Whenever your phone buzzes, make one instant squiggle before reading the notification. Feel how the hand can move ahead of thought.</div>'+
+    '<canvas id="ideoPad" width="600" height="320"></canvas>'+
+    '<div class="timer-big" id="ideoMsg">Rest your finger near the pad…</div>');
+  const cv=document.getElementById("ideoPad"), ctx=cv.getContext("2d");
+  const msg=document.getElementById("ideoMsg");
+  ctx.lineWidth=5; ctx.lineCap="round"; ctx.strokeStyle="#7C5CE0";
+  let drawing=false, px=0, py=0;
+  function pos(e){ const r=cv.getBoundingClientRect();
+    return [ (e.clientX-r.left)*cv.width/r.width, (e.clientY-r.top)*cv.height/r.height ]; }
+  cv.addEventListener("pointerdown",e=>{ drawing=true; [px,py]=pos(e); cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove",e=>{
+    if(!drawing)return;
+    const [x,y]=pos(e);
+    ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(x,y); ctx.stroke();
+    px=x; py=y;
+    if(windowOpen && !drew){ drew=true; markCaught(); }
+  });
+  cv.addEventListener("pointerup",()=>drawing=false);
+  function coordStr(){ return rnd(9000)+1000+"-"+(rnd(9000)+1000); }
+  function markCaught(){
+    caught++; windowOpen=false; clearTimeout(winT);
+    buzz([20,30]);
+    msg.textContent="✍️ Caught — "+caught+"/3. Don't look at it, don't judge it.";
+    if(caught>=3){ msg.textContent="✍️ The hand has learned to answer first."; setTimeout(onDone,1200); }
+    else setTimeout(nextTarget, 1400);
+  }
+  function nextTarget(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    drew=false; msg.textContent="Wait for the target…";
+    setTimeout(()=>{
+      windowOpen=true; buzz(30);
+      msg.textContent="🎯 TARGET "+coordStr()+" — mark NOW";
+      winT=setTimeout(()=>{
+        if(!drew){ windowOpen=false; buzz(60);
+          msg.textContent="Too slow — the mind got there first. Again.";
+          setTimeout(nextTarget,1200); }
+      },2500);
+    }, 1500+rnd(2500));
+  }
+  setTimeout(nextTarget,1000);
+}
+
+
+function drillSignalNoise(c,i){
+  const cards=[
+    {t:"A flash of blue — there and gone before you could think",sig:true},
+    {t:"“Tails is due — it's been heads three times”",sig:false},
+    {t:"A quiet pull toward the left box, no reason attached",sig:true},
+    {t:"“I always win when I pick box 3”",sig:false},
+    {t:"The word “water”, arriving from nowhere",sig:true},
+    {t:"“Statistically, the middle box is picked most”",sig:false},
+  ].sort(()=>Math.random()-.5);
+  let found=0;
+  openModal('<h2>🤫 Signal vs Noise</h2>'+
+    '<p class="sub">The whole craft of trained perception is separating faint impressions from the mind\'s chatter — guesses, memories, “logic”. True impressions are <b>quick, quiet and reason-free</b>. Analysis argues; signal just appears.</p>'+
+    '<div class="fieldwork">🌿 <b>Field practice:</b> today, notice one gut feeling before your mind explains it. Just notice — that noticing is the muscle.</div>'+
+    '<div class="lesson-body"><p><b>Tap the 3 true impressions.</b> Tapping chatter costs <b>−10 XP</b>.</p></div>'+
+    cards.map((cd,idx)=>'<button class="quiz-opt sn" data-i="'+idx+'">'+cd.t+'</button>').join("")+
+    '<p class="sub" id="snMsg" style="margin-top:6px">0 / 3 found</p>');
+  document.querySelectorAll(".sn").forEach(b=>b.addEventListener("click",()=>{
+    if(b.disabled)return;
+    const cd=cards[+b.dataset.i];
+    b.disabled=true;
+    if(cd.sig){
+      b.classList.add("right"); buzz([20,30]);
+      found++;
+      document.getElementById("snMsg").textContent=found+" / 3 found";
+      if(found>=3){document.getElementById("snMsg").textContent="🤫 You can hear the difference now.";setTimeout(()=>clearGate(c,i),1200);}
+    }else{
+      b.classList.add("wrong"); quizPenalty();
+    }
+  }));
+}
+
+/* The Viewer's Session: record 3 blind impressions, THEN target is drawn */
+function drillViewerSession(){
+  const PAIRS=[
+    {k:"temp",a:"🔥 Warm",b:"❄️ Cold"},
+    {k:"origin",a:"🌿 Natural",b:"🏗️ Man-made"},
+    {k:"motion",a:"💨 Moving",b:"🗿 Still"},
+  ];
+  const TARGETS=[
+    {name:"Campfire",em:"🔥",temp:"a",origin:"a",motion:"a"},
+    {name:"Desert dune",em:"🏜️",temp:"a",origin:"a",motion:"b"},
+    {name:"Steam engine",em:"🚂",temp:"a",origin:"b",motion:"a"},
+    {name:"Bakery oven",em:"🥖",temp:"a",origin:"b",motion:"b"},
+    {name:"Waterfall",em:"🌊",temp:"b",origin:"a",motion:"a"},
+    {name:"Glacier",em:"🏔️",temp:"b",origin:"a",motion:"b"},
+    {name:"Wind turbine",em:"🌬️",temp:"b",origin:"b",motion:"a"},
+    {name:"Marble statue",em:"🗿",temp:"b",origin:"b",motion:"b"},
+  ];
+  const picks={};
+  function render(){
+    const done=PAIRS.every(p=>picks[p.k]);
+    openModal('<h2>📝 The Viewer\'s Session</h2>'+
+      '<p class="sub">A miniature remote-viewing session, run by the book: <b>record your impressions first</b> — the target is drawn from a pool of 8 only after your record is sealed. Match <b>2 of 3</b> attributes to pass. Each wrong attribute costs <b>−10 XP</b>.</p>'+
+      '<div class="lesson-body"><p>Close your eyes. Reach for the target that does not exist yet. What does it <i>feel</i> like?</p></div>'+
+      PAIRS.map(p=>'<div class="pair-row">'+
+        '<button class="quiz-opt pv '+(picks[p.k]==="a"?"picked":"")+'" data-k="'+p.k+'" data-v="a">'+p.a+'</button>'+
+        '<button class="quiz-opt pv '+(picks[p.k]==="b"?"picked":"")+'" data-k="'+p.k+'" data-v="b">'+p.b+'</button></div>').join("")+
+      '<button class="next-btn" id="sealBtn" '+(done?"":"disabled")+'>🔏 Seal the record & reveal</button>');
+    document.querySelectorAll(".pv").forEach(b=>b.addEventListener("click",()=>{
+      buzz(8); picks[b.dataset.k]=b.dataset.v; render();
+    }));
+    const seal=document.getElementById("sealBtn");
+    if(seal) seal.addEventListener("click",()=>{
+      const tgt=TARGETS[rnd(8)];               /* drawn only AFTER the record is sealed */
+      let hits=0, rows="";
+      PAIRS.forEach(p=>{
+        const ok=picks[p.k]===tgt[p.k];
+        if(ok)hits++; else addXP(-10);
+        rows+='<p>'+(ok?"✨":"✖")+' '+(picks[p.k]==="a"?p.a:p.b)+' — target was '+(tgt[p.k]==="a"?p.a:p.b)+'</p>';
+      });
+      if(hits>=2)buzz([20,30,50]);else buzzBad();
+      openModal('<h2>📝 The Reveal</h2>'+
+        '<div class="timer-big">'+tgt.em+'</div>'+
+        '<p class="sub" style="text-align:center"><b>Target: '+tgt.name+'</b></p>'+
+        '<div class="lesson-body">'+rows+'</div>'+
+        '<div class="timer-big">'+hits+' / 3</div>'+
+        '<p class="sub" style="text-align:center">'+(hits>=2?"The record matched. A true session.":"Below the mark — the session resets. Rest first.")+'</p>');
+      setTimeout(()=>{ if(hits>=2) clearGate(2,1); else closeModal(); },2400);
+    });
+  }
+  render();
+}
+
+/* Zener run (C2 gate): 10 calls, need ≥3, miss −5 */
+function drillZenerRun(){
+  const syms=["⭐","⬛","🌊","➕","⭕"];
+  let t=0,h=0;
+  openModal('<h2>🎴 The Zener Run</h2>'+
+    '<p class="sub">A classic lab run, shortened: <b>10 calls</b>, five symbols each time (chance = 2 hits). You need <b>3+ hits</b> to pass. Each hit +10 XP; each miss <b>−5 XP</b>. The symbol is drawn only after you tap.</p>'+
+    '<div class="zener-row">'+syms.map((s,i)=>'<button class="zener zbtn" data-i="'+i+'">'+s+'</button>').join("")+'</div>'+
+    '<div class="timer-big" id="zrMsg">Call 1 of 10 · 0 hits</div>');
+  const msg=document.getElementById("zrMsg");
+  document.querySelectorAll(".zbtn").forEach(b=>b.addEventListener("click",()=>{
+    if(t>=10)return;
+    const drawn=rnd(5); t++;
+    const hit=+b.dataset.i===drawn;
+    if(hit){h++;addXP(10);buzz([20,30]);}
+    else{addXP(-5);buzzBad();}
+    msg.textContent=(hit?"✨ Hit! ":"It was "+syms[drawn]+" · ")+(t<10?("Call "+(t+1)+" of 10 · "+h+" hits"):"");
+    if(t>=10){
+      if(h>=3){msg.textContent="🎴 "+h+"/10 — above the chance line. Passed!";setTimeout(()=>clearGate(1,3),1300);}
+      else{msg.textContent=h+"/10 — below the mark. Rest, then run it again.";setTimeout(closeModal,1800);}
+    }
+  }));
+}
+
+/* Ganzfeld gate: teaches the receptive state, then 1-in-4 within 3 tries */
+function drillGanzfeld(){
+  openModal('<h2>🌫️ The Ganzfeld Gate</h2>'+
+    '<p class="sub">The ganzfeld method quiets sight and hearing — uniform soft light, gentle noise — so faint inner imagery stands out, the way stars appear only when the city lights go off. Receivers relax deeply, speak whatever images drift up, then pick the true target from <b>4 options</b>.</p>'+
+    '<div class="fieldwork">🌿 <b>Field practice:</b> tonight, lie down, close your eyes in a dim room for 5 minutes and just watch what images arise. Don\'t chase them. That watching is the ganzfeld skill.</div>'+
+    '<div class="lesson-body"><p>The session has three parts, like the real protocol: <b>settle → receive → judge</b>. The doors stay locked for a 10-second reception phase — eyes soft, let an image drift up. Then pick. You have <b>3 attempts</b>; each miss costs <b>−8 XP</b>.</p></div>'+
+    '<div class="zener-row">'+["🚪","🚪","🚪","🚪"].map((s,i)=>'<button class="zener gz" data-i="'+i+'" style="font-size:30px;opacity:.35" disabled>'+s+'</button>').join("")+'</div>'+
+    '<div class="timer-big" id="gzMsg">Receiving… 10</div>');
+  let tries=3,done=false,receiving=true;
+  const msg=document.getElementById("gzMsg");
+  let rc=10;
+  const rcT=setInterval(()=>{
+    rc--;
+    if(rc>0){ msg.textContent="Receiving… "+rc; }
+    else{
+      clearInterval(rcT); receiving=false; buzz(20);
+      msg.textContent="Judge — 3 attempts";
+      document.querySelectorAll(".gz").forEach(b=>{ b.disabled=false; b.style.opacity="1"; });
+    }
+  },1000);
+  document.querySelectorAll(".gz").forEach(b=>b.addEventListener("click",()=>{
+    if(done||receiving)return;
+    const target=rnd(4);                        /* sealed after tap */
+    if(+b.dataset.i===target){
+      done=true; b.classList.add("pop"); buzz([20,30,50]);
+      msg.textContent="🌫️ The door opens. Passed!";
+      setTimeout(()=>clearGate(1,4),1200);
+    }else{
+      tries--; addXP(-8); buzzBad();
+      msg.textContent=tries>0?tries+" attempt"+(tries===1?"":"s")+" left":"The doors stay shut. Return when rested.";
+      if(tries<=0){done=true;setTimeout(closeModal,1600);}
+    }
+  }));
+}
+
+/* Precognition: record 3 calls, flips happen after */
+function drillPrecog(){
+  let picks=[];
+  function render(){
+    if(picks.length<3){
+      openModal('<h2>⏳ The Precognition Trial</h2>'+
+        '<p class="sub">Clairvoyance senses what <i>is</i>; precognition senses what <i>will be</i>. Record <b>3 coin calls in advance</b> — then all three flips happen at once. You need <b>2 of 3</b>. Each wrong flip costs <b>−10 XP</b>.</p>'+
+        '<div class="timer-big">Call '+(picks.length+1)+' of 3</div>'+
+        '<div class="pick-row"><button class="pick h" id="pH"><span class="em">👑</span>Heads</button>'+
+        '<button class="pick t" id="pT"><span class="em">🌙</span>Tails</button></div>'+
+        '<p class="sub" style="margin-top:10px;text-align:center">Recorded: '+(picks.map(p=>p==="H"?"👑":"🌙").join(" ")||"—")+'</p>');
+      document.getElementById("pH").addEventListener("click",()=>{buzz(10);picks.push("H");render();});
+      document.getElementById("pT").addEventListener("click",()=>{buzz(10);picks.push("T");render();});
+    }else{
+      const outs=[rnd(2)?"H":"T",rnd(2)?"H":"T",rnd(2)?"H":"T"];  /* generated only after all 3 commitments */
+      let hits=0,rows="";
+      outs.forEach((o,i)=>{
+        const hit=o===picks[i]; if(hit)hits++; else addXP(-10);
+        rows+='<p>'+(i+1)+'. You called '+(picks[i]==="H"?"👑":"🌙")+' → it was '+(o==="H"?"👑":"🌙")+' '+(hit?"✨":"✖")+'</p>';
+      });
+      if(hits<2)buzzBad();else buzz([20,30,50]);
+      openModal('<h2>⏳ The Reveal</h2><div class="lesson-body">'+rows+'</div>'+
+        '<div class="timer-big">'+hits+' / 3</div>'+
+        '<p class="sub" style="text-align:center">'+(hits>=2?"The future bent toward you. Passed!":"Not this time — the trial resets.")+'</p>');
+      setTimeout(()=>{ if(hits>=2) clearGate(2,2); else closeModal(); },2000);
+    }
+  }
+  render();
+}
+
+/* Long run: 15 four-door calls, need ≥5 */
+function drillLongRun(){
+  let t=0,h=0;
+  openModal('<h2>🏔️ The Long Run</h2>'+
+    '<p class="sub"><b>15 calls</b>, four doors each (chance ≈ 3.75 hits). You need <b>5+ hits</b>. Hit +12 XP, miss <b>−6 XP</b>. Endurance is the test — stay quiet inside all the way.</p>'+
+    '<div class="zener-row">'+["🚪","🚪","🚪","🚪"].map((s,i)=>'<button class="zener lr" data-i="'+i+'" style="font-size:30px">'+s+'</button>').join("")+'</div>'+
+    '<div class="timer-big" id="lrMsg">Call 1 of 15 · 0 hits</div>');
+  const msg=document.getElementById("lrMsg");
+  document.querySelectorAll(".lr").forEach(b=>b.addEventListener("click",()=>{
+    if(t>=15)return;
+    const target=rnd(4); t++;
+    const hit=+b.dataset.i===target;
+    if(hit){h++;addXP(12);buzz([20,30]);}else{addXP(-6);buzzBad();}
+    msg.textContent=(hit?"✨ Hit! ":"✖ ")+(t<15?("Call "+(t+1)+" of 15 · "+h+" hits"):"");
+    if(t>=15){
+      if(h>=5){msg.textContent="🏔️ "+h+"/15 — the summit is yours.";setTimeout(()=>clearGate(2,4),1300);}
+      else{msg.textContent=h+"/15 — the mountain waits. Rest and return.";setTimeout(closeModal,1800);}
+    }
+  }));
+}
+
+/* Five calls (C1 gate 6) */
+function drillFiveCalls(){
+  let t=0,h=0;
+  openModal('<h2>🪙 The Five Calls</h2>'+
+    '<p class="sub">Your first live trial: make <b>5 coin calls</b>. Hits don\'t matter for passing — <b>committing fast to your first pull</b> does. Outcome is sealed after each call.</p>'+
+    '<div class="fieldwork">🌿 <b>Field practice:</b> before checking who messaged you, guess. Before the lift arrives, guess which one. Small, constant, instant calls — this is how the muscle grows.</div>'+
+    '<div class="pick-row" style="margin-top:4px">'+
+      '<button class="pick h" id="g6h"><span class="em">👑</span>Heads</button>'+
+      '<button class="pick t" id="g6t"><span class="em">🌙</span>Tails</button></div>'+
+    '<div class="timer-big" id="g6msg">Call 1 of 5</div>');
+  const msg=document.getElementById("g6msg");
+  function call(pick){
+    if(t>=5)return;
+    const out=rnd(2)===0?"H":"T";
+    t++; const hit=pick===out; if(hit)h++;
+    buzz(hit?[20,30]:35);
+    msg.textContent=(hit?"✨ Hit":"Miss")+" — it was "+(out==="H"?"Heads":"Tails")+(t<5?" · Call "+(t+1)+" of 5":"");
+    if(t>=5){msg.textContent="Done — "+h+"/5 hits. Commitment: perfect ✅";setTimeout(()=>clearGate(0,5),1300);}
+  }
+  document.getElementById("g6h").addEventListener("click",()=>call("H"));
+  document.getElementById("g6t").addEventListener("click",()=>call("T"));
+}
+
+/* Oaths */
+function drillOath(c,i,holdMs,title,lines,badgeId,badgeName){
+  openModal('<h2>'+title+'</h2>'+
+    '<p class="sub">Skill of any kind grows through daily practice, tracked honestly. Swear it.</p>'+
+    '<div class="lesson-body">'+lines.map(l=>"<p>"+l+"</p>").join("")+'</div>'+
+    '<button class="next-btn" id="oathBtn">🖐️ Press & hold '+(holdMs/1000)+'s to swear</button>');
+  const b=document.getElementById("oathBtn");
+  let timer=null;
+  const start=()=>{b.textContent="Hold… ✨";buzz(10);
+    timer=setTimeout(()=>{b.textContent="Sworn 🔮";awardBadge(badgeId,badgeName);setTimeout(()=>clearGate(c,i),700);},holdMs);};
+  const stop=()=>{if(timer){clearTimeout(timer);timer=null;
+    if(b.textContent!=="Sworn 🔮")b.textContent="🖐️ Press & hold "+(holdMs/1000)+"s to swear";}};
+  b.addEventListener("pointerdown",start);
+  b.addEventListener("pointerup",stop);
+  b.addEventListener("pointerleave",stop);
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+}
+
+/* ---------- GATE ROUTING ---------- */
+function openGate(c,i){
+  if(c===0)switch(i){
+    case 0:
+      quizGate(0,0,"👁️ The Map",
+        "Here is the secret every training tradition shares: they don't teach you to <b>receive</b> more — they teach you to <b>notice</b> more. Faint impressions may already arrive; they drown in mental noise. So the path is: quiet the noise (stillness), catch what surfaces (first impressions), and measure honestly (chance lines). That is the whole journey ahead of you.",
+        "Once today, pause for 10 seconds and just listen to your own mental chatter. Knowing the noise is step zero.",
+        "What does ESP training primarily develop, according to the training traditions?",
+        ["A louder incoming signal","The ability to notice faint impressions beneath mental noise","Lucky streaks"],
+        1,"Yes. The signal is treated as faint and constant — the training is all about lowering your inner noise floor.");
+      return;
+    case 1: drillBreath(3,false,()=>clearGate(0,1)); return;
+    case 2: drillFlash({flashMs:140,need:3,penalty:0,cards:5},()=>clearGate(0,2)); return;
+    case 3: drillSignalNoise(0,3); return;
+    case 4:
+      quizGate(0,4,"🎲 Know Thy Chance",
+        "To develop a skill you must measure it, and to measure sight you must know luck's exact share. Coin = 50%. Three boxes = 33%. Five boxes = 20%. Scoring <b>above</b> the line over many trials is the only evidence that matters — this measuring stick is what separates practice from self-deception.",
+        "After every training session, glance at your Stats page. The number, not the feeling, is your teacher.",
+        "Over 100 five-box trials, roughly how many hits would pure luck give you?",
+        ["About 50","About 33","About 20"],
+        2,"Yes — 1-in-5 means ~20 lucky hits per 100. Anything consistently above that is worth noticing.");
+      return;
+    case 5: drillFiveCalls(); return;
+    case 6: drillOath(0,6,1200,"🔮 The Seer's Oath",[
+        "“I will practice daily — sadhana before games.”",
+        "“I will trust my first pull and commit fast.”",
+        "“I will judge myself by hit rate over 100+ trials, not one lucky streak.”"],
+        "oath","Oathbound Seer"); return;
+  }
+  if(c===1)switch(i){
+    case 0:
+      doubleQuiz(1,0,"🃏 The Card Laboratory",
+        "In the 1930s, researchers at Duke University turned ESP into a lab science. They used a 25-card deck of five repeating symbols — star, circle, waves, cross, square — so pure guessing lands about 5 hits per run (1 in 5). Only scores far above that, repeated across thousands of trials, were treated as interesting. The lesson for your development: <b>measure ruthlessly, celebrate cautiously.</b>",
+        "Your daily Zener Five is a miniature of this lab. Run it every day and watch your long-term average, not single days.",
+        [
+         {q:"Why did the lab use a fixed 25-card, 5-symbol deck?",
+          opts:["Symbols look mystical","So the chance rate is exactly known (1 in 5)","Cards are cheaper than coins"],
+          right:1,explain:"A known deck makes the chance line exact — 5 hits per 25 is luck's average."},
+         {q:"A friend scores 7/25 once and declares psychic powers. What does the lab tradition say?",
+          opts:["One run proves nothing — repeat it many times","7 is impossible by luck","Powers only work once"],
+          right:0,explain:"Single runs swing wildly. Evidence lives in long, honest series — exactly what your Stats page tracks."}
+        ]);
+      return;
+    case 1: drillViz(3,8,()=>clearGate(1,1)); return;
+    case 2: drillBreath(6,true,()=>clearGate(1,2)); return;
+    case 3: drillZenerRun(); return;
+    case 4: drillGanzfeld(); return;
+  }
+  if(c===2)switch(i){
+    case 0:
+      doubleQuiz(2,0,"🗺️ The Viewer's Law",
+        "Remote-viewing research (studied in US labs from the 1970s onward) enforced one iron rule: the viewer <b>records impressions first</b> — sketches, textures, feelings — and only afterwards sees the target. An independent judge compares record to target. No peeking, no editing after the fact. Structure beats talent; honesty is the protocol.",
+        "Keep a small notebook. Before any reveal in life — a gift, a result, a caller — jot one impression first. Review weekly.",
+        [
+         {q:"What is the iron rule of a proper remote-viewing session?",
+          opts:["Stare at the target photo while describing it","Describe first, reveal after, judge blind","Only view targets you already know"],
+          right:1,explain:"Describe-first with blind judging removes every ordinary channel of information."},
+         {q:"Why must the record never be edited after the reveal?",
+          opts:["Ink is expensive","Memory quietly rewrites itself to fit what was revealed","Editing is slow"],
+          right:1,explain:"After the reveal, your mind bends your memory toward the answer. The sealed record keeps you honest."}
+        ]);
+      return;
+    case 1: drillViewerSession(); return;
+    case 2: drillPrecog(); return;
+    case 3: drillFlash({flashMs:90,need:5,penalty:8,cards:6},()=>clearGate(2,3)); return;
+    case 4: drillLongRun(); return;
+    case 5: drillOath(2,5,3000,"👑 The Master's Oath",[
+        "“I have learned the chance lines and I fear no losing streak.”",
+        "“I record before I reveal, and I let the numbers judge me.”",
+        "“I will keep the daily sadhana, whether or not the veil opens.”"],
+        "masteroath","Master Seer"); return;
+  }
+}
+
+/* ================= STATS ================= */
+const CHANCE={coin:50,box3:33.3,box4:25,box5:20};
+const MODE_NAMES={coin:"🪙 Coin Oracle",box3:"📦 Three Boxes",box4:"📦 Four Boxes",box5:"🎁 Five Boxes"};
+function renderStats(){
+  const el=document.getElementById("statRows"); el.innerHTML="";
+  Object.keys(S.modes).forEach(k=>{
+    const m=S.modes[k];
+    const rate=m.a?(m.h/m.a*100):null;
+    const above=rate!==null&&rate>CHANCE[k];
+    el.innerHTML+='<div class="stat-row"><span>'+MODE_NAMES[k]+'<br><small style="color:var(--ink-soft)">'+m.h+'/'+m.a+' hits · chance '+CHANCE[k]+'%</small></span>'+
+      '<b class="'+(above?"delta-pos":"delta-neg")+'">'+(rate===null?"—":rate.toFixed(0)+"%"+(above?" ▲":""))+'</b></div>';
+  });
+}
+const BADGES=[
+  ["course1","🌱","C1"],["course2","🧿","C2"],["course3","👑","C3"],["oath","🔮","Oath"],
+  ["masteroath","🌌","Master"],["sadhana7","🕉️","7-day"],["streak5","🔥","Streak"],["t100","💯","100"]
+];
+function renderBadges(){
+  const el=document.getElementById("badgeGrid"); el.innerHTML="";
+  BADGES.forEach(([id,em,tt])=>{
+    el.innerHTML+='<div class="badge'+(S.badges[id]?"":" locked")+'">'+em+'<span class="tt">'+tt+'</span></div>';
+  });
+}
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("Reset all XP, courses and stats?")){
+    S=freshState(); save();
+    renderHUD(); renderPath(); renderStats(); renderBadges(); renderDailies(); checkLock();
+    toast("Progress reset");
+  }
+});
+
+/* ================= LIVING EYE ================= */
+function animateEyes(){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const eyes=()=>[...document.querySelectorAll(".eyeAnim")];
+  const pupils=()=>[...document.querySelectorAll(".pupil")];
+  function blinkOnce(){
+    eyes().forEach(e=>{e.classList.remove("blink");void e.getBoundingClientRect();e.classList.add("blink");});
+  }
+  function gaze(){
+    const x=(Math.random()*10-5).toFixed(1),y=(Math.random()*5-2.5).toFixed(1);
+    pupils().forEach(p=>p.style.transform="translate("+x+"px,"+y+"px)");
+    setTimeout(()=>pupils().forEach(p=>p.style.transform="translate(0,0)"),900+Math.random()*900);
+  }
+  (function loop(){
+    const r=Math.random();
+    if(r<0.30)blinkOnce();
+    else if(r<0.40){blinkOnce();setTimeout(blinkOnce,320);}
+    else if(r<0.90)gaze();
+    setTimeout(loop,1700+Math.random()*2600);
+  })();
+}
+animateEyes();
+
+/* ================= INIT ================= */
+renderHUD(); renderPath(); renderStats(); renderBadges(); renderDailies(); checkLock();
+</script>
+<script src="quotes.js"></script>
+<script src="notifications.js"></script>
+</body>
+</html>
